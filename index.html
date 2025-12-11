@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>דוח ניהול סיכונים - פרויקט 720: למידה מותאמת אישית</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+line-height: 1.6;
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+color: #2c3e50;
+}
+
+.container {
+max-width: 1200px;
+margin: 0 auto;
+background: rgba(255, 255, 255, 0.98);
+border-radius: 20px;
+box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+overflow: hidden;
+}
+
+.header {
+background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+color: white;
+padding: 50px 40px;
+text-align: center;
+position: relative;
+overflow: hidden;
+}
+
+.header::before {
+content: '';
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+bottom: 0;
+background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+opacity: 0.3;
+}
+
+.header h1 {
+font-size: 3em;
+margin-bottom: 15px;
+position: relative;
+z-index: 1;
+text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.header .subtitle {
+font-size: 1.4em;
+opacity: 0.9;
+position: relative;
+z-index: 1;
+margin-bottom: 10px;
+}
+
+.date-badge {
+display: inline-block;
+background: rgba(255,255,255,0.2);
+padding: 8px 16px;
+border-radius: 20px;
+font-size: 0.9em;
+margin-top: 15px;
+backdrop-filter: blur(10px);
+position: relative;
+z-index: 1;
+}
+
+.edit-toggle {
+position: fixed;
+top: 20px;
+left: 20px;
+background: #3498db;
+color: white;
+border: none;
+padding: 15px 25px;
+border-radius: 25px;
+cursor: pointer;
+font-size: 1em;
+font-weight: bold;
+box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+z-index: 1000;
+transition: all 0.3s ease;
+}
+
+.edit-toggle:hover {
+background: #2980b9;
+transform: translateY(-2px);
+}
+
+.edit-toggle.active {
+background: #27ae60;
+}
+
+.pdf-export {
+position: fixed;
+top: 80px;
+left: 20px;
+background: #e74c3c;
+color: white;
+border: none;
+padding: 15px 25px;
+border-radius: 25px;
+cursor: pointer;
+font-size: 1em;
+font-weight: bold;
+box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+z-index: 1000;
+transition: all 0.3s ease;
+}
+
+.html-export {
+position: fixed;
+top: 140px;
+left: 20px;
+background: #9b59b6;
+color: white;
+border: none;
+padding: 15px 25px;
+border-radius: 25px;
+cursor: pointer;
+font-size: 1em;
+font-weight: bold;
+box-shadow: 0 4px 15px rgba(155, 89, 182, 0.4);
+z-index: 1000;
+transition: all 0.3s ease;
+}
+
+.html-export:hover {
+background: #8e44ad;
+transform: translateY(-2px);
+}
+
+.pdf-export:hover {
+background: #c0392b;
+transform: translateY(-2px);
+}
+
+.pdf-export.exporting {
+background: #f39c12;
+cursor: not-allowed;
+}
+
+.editable {
+padding: 3px;
+border-radius: 3px;
+transition: all 0.3s ease;
+}
+
+.editable[contenteditable="true"] {
+background: rgba(52, 152, 219, 0.1);
+border: 2px dashed #3498db;
+outline: none;
+cursor: text;
+padding: 5px;
+}
+
+.editable[contenteditable="true"]:hover {
+background: rgba(52, 152, 219, 0.2);
+}
+
+.editable[contenteditable="true"]:focus {
+background: rgba(52, 152, 219, 0.15);
+box-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+}
+
+.success-message {
+position: fixed;
+top: 100px;
+right: 20px;
+background: #27ae60;
+color: white;
+padding: 15px 25px;
+border-radius: 10px;
+font-weight: bold;
+opacity: 0;
+transform: translateX(400px);
+transition: all 0.3s ease;
+z-index: 1001;
+}
+
+.success-message.show {
+opacity: 1;
+transform: translateX(0);
+}
+
+.nav-menu {
+position: sticky;
+top: 0;
+background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+z-index: 1000;
+box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.nav-links {
+display: flex;
+justify-content: center;
+align-items: center;
+padding: 0;
+list-style: none;
+margin: 0;
+}
+
+.nav-links li {
+flex: 1;
+}
+
+.nav-links a {
+display: block;
+padding: 18px 20px;
+color: #bdc3c7;
+text-decoration: none;
+text-align: center;
+font-weight: 600;
+font-size: 0.95em;
+transition: all 0.3s ease;
+border-left: 1px solid #2c3e50;
+position: relative;
+}
+
+.nav-links li:first-child a {
+border-left: none;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+background: #2c3e50;
+color: white;
+transform: translateY(-2px);
+}
+
+.nav-links a::after {
+content: '';
+position: absolute;
+bottom: 0;
+left: 50%;
+width: 0;
+height: 3px;
+background: #3498db;
+transition: all 0.3s ease;
+transform: translateX(-50%);
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+width: 80%;
+}
+
+.section {
+scroll-margin-top: 80px;
+}
+
+.section-header {
+background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+color: white;
+padding: 25px 40px;
+font-size: 2.2em;
+font-weight: bold;
+text-align: center;
+margin: 0;
+position: relative;
+}
+
+.section-header::after {
+content: '';
+position: absolute;
+bottom: -15px;
+left: 50%;
+transform: translateX(-50%);
+width: 80px;
+height: 5px;
+background: rgba(255, 255, 255, 0.8);
+border-radius: 3px;
+}
+
+.project-overview {
+padding: 40px;
+background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.overview-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+gap: 25px;
+margin-top: 30px;
+}
+
+.overview-card {
+background: white;
+padding: 25px;
+border-radius: 15px;
+box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+border-top: 4px solid #3498db;
+transition: all 0.3s ease;
+}
+
+.overview-card:hover {
+transform: translateY(-3px);
+box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+}
+
+.overview-card h4 {
+color: #2c3e50;
+margin-bottom: 12px;
+font-size: 1.2em;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.overview-card .icon {
+font-size: 1.5em;
+}
+
+.goals-section {
+background: white;
+margin: 30px 40px;
+padding: 30px;
+border-radius: 15px;
+box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.goals-section h3 {
+color: #2c3e50;
+margin-bottom: 20px;
+font-size: 1.5em;
+text-align: center;
+}
+
+.goal-item, .deliverable-item {
+background: #f8f9fa;
+margin: 15px 0;
+padding: 20px;
+border-radius: 10px;
+border-right: 4px solid #27ae60;
+transition: all 0.3s ease;
+}
+
+.goal-item:hover, .deliverable-item:hover {
+background: #e9ecef;
+transform: translateX(-5px);
+}
+
+.risks-container {
+padding: 40px;
+background: white;
+}
+
+.risk-summary {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+gap: 20px;
+margin-bottom: 40px;
+}
+
+.summary-card {
+background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+padding: 25px;
+border-radius: 15px;
+text-align: center;
+box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+transition: transform 0.3s ease;
+}
+
+.summary-card:hover {
+transform: translateY(-3px);
+}
+
+.summary-number {
+font-size: 3em;
+font-weight: bold;
+margin-bottom: 10px;
+}
+
+.very-high { color: #e74c3c; }
+.high { color: #f39c12; }
+.medium { color: #f1c40f; }
+.low { color: #27ae60; }
+
+.risks-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+gap: 25px;
+margin-top: 30px;
+}
+
+.risk-card {
+background: white;
+border-radius: 15px;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+padding: 30px;
+transition: all 0.3s ease;
+border-top: 6px solid;
+position: relative;
+overflow: hidden;
+}
+
+.risk-card::before {
+content: '';
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 6px;
+background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+0% { transform: translateX(-100%); }
+100% { transform: translateX(100%); }
+}
+
+.risk-card:hover {
+transform: translateY(-5px);
+box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.risk-very-high { border-top-color: #e74c3c; }
+.risk-high { border-top-color: #f39c12; }
+.risk-medium { border-top-color: #f1c40f; }
+.risk-low { border-top-color: #27ae60; }
+
+.risk-header {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+margin-bottom: 20px;
+gap: 15px;
+}
+
+.risk-title {
+font-size: 1.3em;
+font-weight: bold;
+color: #2c3e50;
+flex: 1;
+}
+
+.risk-severity {
+padding: 8px 15px;
+border-radius: 25px;
+font-size: 0.8em;
+font-weight: bold;
+color: white;
+white-space: nowrap;
+}
+
+.severity-very-high { background: #e74c3c; }
+.severity-high { background: #f39c12; }
+.severity-medium { background: #f1c40f; color: #2c3e50; }
+.severity-low { background: #27ae60; }
+
+.risk-metrics {
+display: grid;
+grid-template-columns: 1fr 1fr 1fr;
+gap: 15px;
+margin: 20px 0;
+text-align: center;
+}
+
+.metric {
+background: #f8f9fa;
+padding: 15px;
+border-radius: 10px;
+}
+
+.metric-value {
+font-size: 1.8em;
+font-weight: bold;
+color: #2c3e50;
+}
+
+.metric-label {
+font-size: 0.9em;
+color: #7f8c8d;
+margin-top: 5px;
+}
+
+.risk-description, .risk-opportunity {
+color: #34495e;
+line-height: 1.7;
+background: #f8f9fa;
+padding: 20px;
+border-radius: 10px;
+margin-top: 15px;
+border-right: 4px solid #bdc3c7;
+}
+
+.risk-opportunity {
+border-right-color: #27ae60;
+margin-top: 10px;
+}
+
+.risk-impact {
+margin-top: 20px;
+}
+
+.impact-title {
+font-weight: bold;
+color: #e74c3c;
+margin-bottom: 10px;
+}
+
+.impact-list {
+list-style: none;
+padding-right: 15px;
+}
+
+.impact-list li {
+padding: 8px 0;
+border-bottom: 1px solid #ecf0f1;
+position: relative;
+}
+
+.impact-list li::before {
+content: '⚠️';
+margin-left: 10px;
+}
+
+.opportunity-title {
+font-weight: bold;
+color: #27ae60;
+margin-top: 20px;
+margin-bottom: 10px;
+}
+
+.opportunity-list {
+list-style: none;
+padding-right: 15px;
+}
+
+.opportunity-list li {
+padding: 8px 0;
+border-bottom: 1px solid #ecf0f1;
+position: relative;
+}
+
+.opportunity-list li::before {
+content: '✅';
+margin-left: 10px;
+}
+
+.strategies-section {
+padding: 50px 40px;
+background: linear-gradient(135deg, #ecf0f1 0%, #bdc3c7 100%);
+}
+
+.strategy-card {
+background: white;
+margin: 30px 0;
+border-radius: 20px;
+box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+overflow: hidden;
+transition: all 0.3s ease;
+}
+
+.strategy-card:hover {
+transform: translateY(-5px);
+box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+}
+
+.strategy-header {
+background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+color: white;
+padding: 25px 30px;
+font-weight: bold;
+font-size: 1.3em;
+position: relative;
+}
+
+.strategy-header::after {
+content: '';
+position: absolute;
+bottom: -10px;
+left: 30px;
+width: 40px;
+height: 4px;
+background: rgba(255, 255, 255, 0.8);
+border-radius: 2px;
+}
+
+.strategy-content {
+padding: 30px;
+}
+
+.strategy-detail {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+gap: 20px;
+margin-top: 20px;
+}
+
+.detail-item {
+background: #f8f9fa;
+padding: 20px;
+border-radius: 12px;
+border-right: 4px solid #27ae60;
+transition: all 0.3s ease;
+}
+
+.detail-item:hover {
+background: #e9ecef;
+transform: translateX(-3px);
+}
+
+.detail-item h5 {
+color: #27ae60;
+margin-bottom: 8px;
+font-size: 1.1em;
+}
+
+.timeline-badge {
+display: inline-block;
+background: #3498db;
+color: white;
+padding: 5px 12px;
+border-radius: 15px;
+font-size: 0.8em;
+margin-top: 10px;
+}
+
+.summary-box {
+background: white;
+padding: 30px;
+border-radius: 15px;
+margin: 30px 0;
+box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+}
+
+.committee-recommendations {
+background: #f0f8ff;
+padding: 25px;
+border-radius: 15px;
+margin-top: 30px;
+border-left: 6px solid #3498db;
+box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.committee-recommendations h4 {
+color: #34495e;
+font-size: 1.4em;
+margin-bottom: 15px;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.innovation-section {
+background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%);
+color: white;
+padding: 50px 40px;
+text-align: center;
+position: relative;
+}
+
+.innovation-score {
+font-size: 5em;
+font-weight: bold;
+margin: 30px 0;
+text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+position: relative;
+}
+
+.innovation-components {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+gap: 25px;
+margin-top: 40px;
+}
+
+.component-card {
+background: rgba(255, 255, 255, 0.15);
+padding: 25px;
+border-radius: 15px;
+backdrop-filter: blur(15px);
+border: 1px solid rgba(255, 255, 255, 0.2);
+transition: all 0.3s ease;
+}
+
+.component-card:hover {
+background: rgba(255, 255, 255, 0.2);
+transform: translateY(-3px);
+}
+
+.component-score {
+font-size: 2.5em;
+font-weight: bold;
+color: #f39c12;
+margin-bottom: 10px;
+}
+
+.component-title {
+font-size: 1.1em;
+font-weight: bold;
+margin-bottom: 10px;
+}
+
+.regulation-section {
+padding: 40px;
+background: #ecf0f1;
+}
+
+.regulation-table {
+width: 100%;
+background: white;
+border-radius: 15px;
+overflow: hidden;
+box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+margin: 20px 0;
+}
+
+.regulation-table th,
+.regulation-table td {
+padding: 20px;
+text-align: right;
+border-bottom: 1px solid #ecf0f1;
+vertical-align: top;
+}
+
+.regulation-table th {
+background: #34495e;
+color: white;
+font-weight: bold;
+}
+
+.regulation-table tr:hover {
+background: #f8f9fa;
+}
+
+.footer {
+background: #2c3e50;
+color: white;
+text-align: center;
+padding: 30px;
+font-size: 0.9em;
+}
+
+.back-to-top {
+position: fixed;
+bottom: 30px;
+left: 30px;
+background: #3498db;
+color: white;
+width: 50px;
+height: 50px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+transition: all 0.3s ease;
+z-index: 1000;
+opacity: 0;
+transform: translateY(20px);
+}
+
+.back-to-top.visible {
+opacity: 1;
+transform: translateY(0);
+}
+
+.back-to-top:hover {
+background: #2980b9;
+transform: translateY(-3px);
+box-shadow: 0 6px 20px rgba(52, 152, 219, 0.6);
+}
+
+@media (max-width: 768px) {
+.header h1 {
+font-size: 2.2em;
+}
+
+.nav-links {
+flex-direction: column;
+}
+
+.nav-links a {
+border-left: none;
+border-bottom: 1px solid #2c3e50;
+}
+
+.nav-links li:last-child a {
+border-bottom: none;
+}
+
+.risks-grid,
+.overview-grid,
+.innovation-components {
+grid-template-columns: 1fr;
+}
+
+.innovation-score {
+font-size: 3.5em;
+}
+
+.risk-header {
+flex-direction: column;
+align-items: flex-start;
+}
+
+.risk-metrics {
+grid-template-columns: 1fr;
+}
+
+.back-to-top {
+bottom: 20px;
+left: 20px;
+width: 45px;
+height: 45px;
+}
+
+.edit-toggle {
+top: 10px;
+left: 10px;
+padding: 12px 20px;
+font-size: 0.9em;
+}
+.pdf-export {
+top: 65px;
+left: 10px;
+padding: 12px 20px;
+font-size: 0.9em;
+}
+.html-export {
+top: 120px;
+left: 10px;
+padding: 12px 20px;
+font-size: 0.9em;
+}
+}
+
+html {
+scroll-behavior: smooth;
+}
+
+/* CSS משופר להדפסה - צמצום רווחים */
+@media print {
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+    }
+    
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+        font-size: 9pt !important;
+        line-height: 1.2 !important;
+    }
+    
+    .container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+    
+    .edit-toggle, .pdf-export, .html-export, .back-to-top, .nav-menu {
+        display: none !important;
+    }
+    
+    /* כותרת ראשית */
+    .header {
+        padding: 10px 10px !important;
+        margin: 0 !important;
+        page-break-after: avoid !important;
+    }
+    
+    .header h1 {
+        font-size: 20pt !important;
+        margin-bottom: 5px !important;
+    }
+    
+    .header .subtitle {
+        font-size: 10pt !important;
+        margin-bottom: 3px !important;
+    }
+    
+    .date-badge {
+        padding: 3px 8px !important;
+        margin-top: 5px !important;
+        font-size: 8pt !important;
+    }
+    
+    /* כותרות סקציות */
+    .section-header {
+        padding: 8px 10px !important;
+        font-size: 12pt !important;
+        margin: 0 !important;
+        page-break-after: avoid !important;
+    }
+    
+    .section-header::after {
+        display: none !important;
+    }
+    
+    /* סקציות */
+    .section {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .project-overview {
+        padding: 8px 10px !important;
+    }
+    
+    /* כרטיסי סקירה */
+    .overview-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 5px !important;
+        margin-top: 8px !important;
+    }
+    
+    .overview-card {
+        padding: 6px 8px !important;
+        border-radius: 5px !important;
+        page-break-inside: avoid !important;
+    }
+    
+    .overview-card h4 {
+        font-size: 9pt !important;
+        margin-bottom: 3px !important;
+    }
+    
+    .overview-card p {
+        font-size: 8pt !important;
+        margin: 0 !important;
+    }
+    
+    /* מטרות ותוצרים */
+    .goals-section {
+        margin: 5px 10px !important;
+        padding: 8px !important;
+        page-break-inside: avoid !important;
+    }
+    
+    .goals-section h3 {
+        font-size: 11pt !important;
+        margin-bottom: 8px !important;
+    }
+    
+    .goal-item, .deliverable-item {
+        margin: 5px 0 !important;
+        padding: 5px 8px !important;
+        font-size: 8pt !important;
+        border-radius: 3px !important;
+    }
+    
+    /* מיכל סיכונים */
+    .risks-container {
+        padding: 8px 10px !important;
+    }
+    
+    /* סיכום סיכונים */
+    .risk-summary {
+        gap: 8px !important;
+        margin-bottom: 10px !important;
+    }
+    
+    .summary-card {
+        padding: 8px !important;
+        border-radius: 5px !important;
+    }
+    
+    .summary-number {
+        font-size: 16pt !important;
+        margin-bottom: 3px !important;
+    }
+    
+    .summary-card div:last-child {
+        font-size: 7pt !important;
+    }
+    
+    /* כרטיסי סיכון */
+    .risks-grid {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+        margin-top: 10px !important;
+    }
+    
+    .risk-card {
+        padding: 10px !important;
+        margin: 0 0 8px 0 !important;
+        page-break-inside: avoid !important;
+        border-radius: 5px !important;
+        border-top-width: 4px !important;
+    }
+    
+    .risk-card::before {
+        display: none !important;
+    }
+    
+    .risk-header {
+        margin-bottom: 8px !important;
+        gap: 8px !important;
+    }
+    
+    .risk-title {
+        font-size: 10pt !important;
+    }
+    
+    .risk-severity {
+        padding: 3px 8px !important;
+        font-size: 7pt !important;
+        border-radius: 12px !important;
+    }
+    
+    /* מטריקות סיכון */
+    .risk-metrics {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 5px !important;
+        margin: 8px 0 !important;
+    }
+    
+    .metric {
+        padding: 5px !important;
+        border-radius: 3px !important;
+    }
+    
+    .metric-value {
+        font-size: 12pt !important;
+    }
+    
+    .metric-label {
+        font-size: 7pt !important;
+        margin-top: 2px !important;
+    }
+    
+    /* תיאורי סיכון */
+    .risk-description, .risk-opportunity {
+        font-size: 8pt !important;
+        padding: 5px 8px !important;
+        margin-top: 5px !important;
+        border-radius: 3px !important;
+        line-height: 1.3 !important;
+    }
+    
+    /* רשימות השפעה והזדמנויות */
+    .impact-title, .opportunity-title {
+        font-size: 9pt !important;
+        margin-top: 8px !important;
+        margin-bottom: 5px !important;
+    }
+    
+    .impact-list, .opportunity-list {
+        padding-right: 10px !important;
+    }
+    
+    .impact-list li, .opportunity-list li {
+        font-size: 8pt !important;
+        padding: 3px 0 !important;
+    }
+    
+    /* אסטרטגיות */
+    .strategies-section {
+        padding: 10px !important;
+    }
+    
+    .strategy-card {
+        margin: 8px 0 !important;
+        page-break-inside: avoid !important;
+        border-radius: 5px !important;
+    }
+    
+    .strategy-header {
+        padding: 8px 10px !important;
+        font-size: 10pt !important;
+    }
+    
+    .strategy-header::after {
+        display: none !important;
+    }
+    
+    .strategy-content {
+        padding: 8px 10px !important;
+    }
+    
+    .strategy-detail {
+        gap: 5px !important;
+        margin-top: 8px !important;
+    }
+    
+    .detail-item {
+        padding: 5px 8px !important;
+        border-radius: 3px !important;
+    }
+    
+    .detail-item h5 {
+        font-size: 9pt !important;
+        margin-bottom: 3px !important;
+    }
+    
+    .detail-item p {
+        font-size: 8pt !important;
+        margin: 0 !important;
+    }
+    
+    .timeline-badge {
+        padding: 2px 6px !important;
+        font-size: 7pt !important;
+        margin-top: 3px !important;
+    }
+    
+    /* סיכומים */
+    .summary-box {
+        padding: 10px !important;
+        margin: 8px 0 !important;
+        border-radius: 5px !important;
+        page-break-inside: avoid !important;
+    }
+    
+    .summary-box h3 {
+        font-size: 11pt !important;
+        margin-bottom: 8px !important;
+    }
+    
+    .summary-box p {
+        font-size: 8pt !important;
+        line-height: 1.3 !important;
+    }
+    
+    /* המלצות ועדה */
+    .committee-recommendations {
+        padding: 8px !important;
+        margin-top: 8px !important;
+        border-left-width: 4px !important;
+        border-radius: 3px !important;
+    }
+    
+    .committee-recommendations h4 {
+        font-size: 10pt !important;
+        margin-bottom: 5px !important;
+    }
+    
+    .committee-recommendations p {
+        font-size: 8pt !important;
+    }
+    
+    /* חדשנות */
+    .innovation-section {
+        padding: 10px !important;
+        page-break-inside: avoid !important;
+    }
+    
+    .innovation-score {
+        font-size: 24pt !important;
+        margin: 10px 0 !important;
+    }
+    
+    .innovation-components {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 5px !important;
+        margin-top: 10px !important;
+    }
+    
+    .component-card {
+        padding: 8px !important;
+        border-radius: 5px !important;
+    }
+    
+    .component-score {
+        font-size: 14pt !important;
+        margin-bottom: 3px !important;
+    }
+    
+    .component-title {
+        font-size: 9pt !important;
+        margin-bottom: 3px !important;
+    }
+    
+    .component-card p {
+        font-size: 8pt !important;
+        margin: 0 !important;
+    }
+    
+    /* טבלת רגולציה */
+    .regulation-section {
+        padding: 8px 10px !important;
+    }
+    
+    .regulation-section > p {
+        font-size: 9pt !important;
+        margin-bottom: 8px !important;
+    }
+    
+    .regulation-table {
+        font-size: 8pt !important;
+        margin: 8px 0 !important;
+        border-radius: 5px !important;
+    }
+    
+    .regulation-table th, .regulation-table td {
+        padding: 5px 8px !important;
+        border-bottom-width: 1px !important;
+    }
+    
+    .regulation-table th {
+        font-size: 9pt !important;
+    }
+    
+    /* כותרת תחתונה */
+    .footer {
+        padding: 10px !important;
+        font-size: 8pt !important;
+        margin-top: 10px !important;
+    }
+    
+    .footer div {
+        margin-top: 8px !important;
+        padding-top: 8px !important;
+        font-size: 7pt !important;
+    }
+    
+    /* כללי */
+    h1, h2, h3, h4, h5, h6 {
+        margin-top: 0 !important;
+        margin-bottom: 5px !important;
+        page-break-after: avoid !important;
+    }
+    
+    p {
+        margin: 0 0 5px 0 !important;
+    }
+    
+    ul, ol {
+        margin: 0 !important;
+        padding-right: 15px !important;
+    }
+    
+    li {
+        margin: 0 !important;
+        padding: 2px 0 !important;
+    }
+    
+    /* הגדרות עמוד */
+    @page {
+        margin: 10mm;
+        size: A4;
+    }
+    
+    /* מונע שבירת דפים באמצע אלמנטים */
+    .risk-card, .strategy-card, .overview-card, .summary-box, 
+    .goals-section, .committee-recommendations, .component-card {
+        page-break-inside: avoid !important;
+    }
+    
+    /* רווח בין סקציות */
+    .section + .section {
+        margin-top: 10px !important;
+    }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<button class="edit-toggle" id="editToggle">🎨 התחל עריכה</button>
+<button class="pdf-export" id="pdfExport">📄 ייצוא ל-PDF</button>
+<button class="html-export" id="htmlExport">💾 שמור כ-HTML</button>
+
+<div class="success-message" id="successMessage">✅ מצב עריכה הופעל!</div>
+
+<header class="header">
+<h1 class="editable">דוח ניהול סיכונים מקיף</h1>
+<div class="subtitle editable">פרויקט 720: למידה מותאמת אישית בסביבה היברידית</div>
+<div class="date-badge editable">משרד החינוך • 2025</div>
+</header>
+
+<nav class="nav-menu">
+<ul class="nav-links">
+<li><a href="#project" class="nav-link">📋 הגדרת הפרויקט</a></li>
+<li><a href="#risks" class="nav-link">⚠️ ניהול סיכונים</a></li>
+<li><a href="#strategies" class="nav-link">📈 תוכנית התמודדות</a></li>
+<li><a href="#innovation" class="nav-link">🚀 אסדרת חדשנות</a></li>
+<li><a href="#innovation-level" class="nav-link">📊 רמת החדשנות</a></li>
+<li><a href="#regulation-compliance" class="nav-link">✅ התאמה לדרישות אסדרה</a></li>
+<li><a href="#executive-summary-section" class="nav-link">📝 סיכום מנהלים והמלצות</a></li>
+</ul>
+</nav>
+
+<section id="project" class="section">
+<div class="section-header editable">📋 הגדרת הפרויקט</div>
+
+<div class="project-overview">
+<h2 style="text-align: center; color: #2c3e50; font-size: 2.2em; margin-bottom: 30px;" class="editable">פרטי הפרויקט</h2>
+<div class="overview-grid">
+<div class="overview-card">
+<h4><span class="icon">👤</span><span class="editable">מנהל הפרויקט</span></h4>
+<p class="editable">ליאור חסון (בתיאום עם צוות אגף המו"פ)</p>
+</div>
+<div class="overview-card">
+<h4><span class="icon">🏢</span><span class="editable">ארגון</span></h4>
+<p class="editable">מינהל חדשנות וטכנולוגיה, משרד החינוך</p>
+</div>
+<div class="overview-card">
+<h4><span class="icon">🌍</span><span class="editable">היקף הפרויקט</span></h4>
+<p class="editable">פיילוט ב-28 בתי ספר (כיתות ז', מתמטיקה ומדעים)</p>
+</div>
+<div class="overview-card">
+<h4><span class="icon">📅</span><span class="editable">לוח זמנים</span></h4>
+<p class="editable">שנת תשפ"ה (בחינה רציפה לשנים הבאות)</p>
+</div>
+<div class="overview-card">
+<h4><span class="icon">🚀</span><span class="editable">סוג הפרויקט</span></h4>
+<p class="editable">אפיון תהליכים ובניית תשתית טכנולוגית (מערכות 720)</p>
+</div>
+<div class="overview-card">
+<h4><span class="icon">🤝</span><span class="editable">שותפים רגולטורים</span></h4>
+<p class="editable">ועדת ארגז החול (אסדרת חדשנות)</p>
+</div>
+</div>
+</div>
+
+<div class="goals-section">
+<h3 class="editable">🎯 מטרות הפרויקט (עד 3 מטרות מרכזיות)</h3>
+<div class="goal-item">
+<h5 class="editable">מטרה 1: הטמעת מודל הלמידה המותאמת אישית (פדגוגיה הוליסטית)</h5>
+<p class="editable">פיתוח ואימות מודל מחזורי (AAR) המשלב תהליכים פדגוגיים (מיפוי, הצבת יעדים, למידה דינמית) ומטפח **פעלנות** וכשירויות טרנספורמטיביות אצל הלומד[cite: 143, 157].</p>
+</div>
+<div class="goal-item">
+<h5 class="editable">מטרה 2: פיתוח יכולות המורים לליווי מנטורינג מותאם אישית</h5>
+<p class="editable">הכשרת והעצמת צוותי החינוך (פיתוח מקצועי מותאם אישית) למעבר לתפקיד **מנטור/מלווה אישי**, המסוגל לעצב, ללוות ולהנחות תהליכי למידה היברידיים ודינמיים[cite: 956, 961, 996].</p>
+</div>
+<div class="goal-item">
+<h5 class="editable">מטרה 3: יצירת תשתית טכנולוגית אחודה וגמישה (מערכות 720)</h5>
+<p class="editable">בניית מערכת טכנולוגית הוליסטית המגשרת בין סביבות למידה שונות, ומאפשרת איסוף וניתוח נתונים מולטי-מודאליים לצורך התאמה דינמית של מסלולים ותוכן (AI)[cite: 169, 182, 194, 1180].</p>
+</div>
+</div>
+
+<div class="goals-section">
+<h3 class="editable">📋 תוצרים מצופים</h3>
+<div class="deliverable-item">
+<p class="editable">מודל פדגוגי מאומת ומתועד ללמידה מותאמת אישית (AAR) (טיוטה 7)[cite: 136, 157].</p>
+</div>
+<div class="deliverable-item">
+<p class="editable">מסגרת פונקציונלית וטכנולוגית (דרישות מערכות 720) התומכת בהרחבה לתחומי דעת ושכבות גיל נוספות[cite: 138, 171].</p>
+</div>
+<div class="deliverable-item">
+<p class="editable">תקינה חדשה ומוסדרת למערכות אדטק חדשניות (מערכות 720) המחייבת חיבור ספקי תוכן נוספים[cite: 171].</p>
+</div>
+<div class="deliverable-item">
+<p class="editable">מודל פיתוח מקצועי מותאם אישית למורים המקנה אוריינות דיגיטלית ואימונית[cite: 998, 1029].</p>
+</div>
+</div>
+</section>
+
+<section id="risks" class="section">
+<div class="section-header editable">⚠️ ניהול סיכונים</div>
+
+<div class="risks-container">
+<div class="risk-summary">
+<div class="summary-card">
+<div class="summary-number very-high editable">1</div>
+<div class="editable">סיכונים בחומרה<br>גבוהה מאוד</div>
+</div>
+<div class="summary-card">
+<div class="summary-number high editable">3</div>
+<div class="editable">סיכונים בחומרה<br>גבוהה</div>
+</div>
+<div class="summary-card">
+<div class="summary-number medium editable">1</div>
+<div class="editable">סיכונים בחומרה<br>בינונית</div>
+</div>
+<div class="summary-card">
+<div class="summary-number low editable">0</div>
+<div class="editable">סיכונים בחומרה<br>נמוכה</div>
+</div>
+</div>
+
+<div class="risks-grid">
+<div class="risk-card risk-very-high">
+<div class="risk-header">
+<div class="risk-title editable">אינטגרציה ותאימות שוק: כשל בחיבור ספקים לתשתית החדשה (נגזר ממטרה 3: יצירת תשתית טכנולוגית)</div>
+<div class="risk-severity severity-very-high">חומרה גבוהה מאוד</div>
+</div>
+<div class="risk-metrics">
+<div class="metric"><div class="metric-value editable">9</div><div class="metric-label editable">הסתברות (1-10)</div></div>
+<div class="metric"><div class="metric-value editable">9</div><div class="metric-label editable">נזק (1-10)</div></div>
+<div class="metric"><div class="metric-value editable">81</div><div class="metric-label editable">ציון חומרה</div></div>
+</div>
+<div class="risk-description editable"><strong>תיאור:</strong> המערכת החדשה (720) דורשת חיבור ספקי תוכן נוספים תוך יצירת תקינה חדשה לכלל שוק האדטק. קיים סיכון גבוה שהספקים, המאופיינים כרגע במערכות ספציפיות, לא יתחברו לתשתית ה-API החדשה, או שמחויבותם לשתף תוכן תיפגע בשל מחלוקות תשלום/רכש. אינטגרציה כושלת תגביל את המערכת למתמטיקה ומדעים בלבד ותפגע בעיקרון הגמישות המודולרית[cite: 477, 492].</div>
+<div class="risk-impact">
+<div class="impact-title editable">השלכות פדגוגיות מרכזיות:</div>
+<ul class="impact-list">
+<li class="editable">פגיעה קריטית בגמישות הפדגוגית ובמודולריות הנדרשת להתאמה אישית חוצת תחומי דעת[cite: 569].</li>
+<li class="editable">חוסר יכולת להרחיב את המודל לשכבות גיל ותחומי דעת נוספים בגלל העדר תוכן מותאם[cite: 171].</li>
+<li class="editable">המערכת החדשה הופכת להיות "פלטפורמה ללא תוכן" במקום תשתית אחודה.</li>
+</ul>
+</div>
+<div class="risk-opportunity">
+<div class="opportunity-title editable">הזדמנויות:</div>
+<ul class="opportunity-list">
+<li class="editable">הפיכת מערכות 720 לסטנדרט התעשייתי (Regulator) המחייב למידה מונחית נתונים.</li>
+<li class="editable">פיתוח מודל שוק אדטק חדש המבוסס על שיתוף ערך/נתונים, לאו דווקא על תשלום ישיר.</li>
+</ul>
+</div>
+</div>
+
+<div class="risk-card risk-high">
+<div class="risk-header">
+<div class="risk-title editable">כשל ב-Scale-Up טכנולוגי: קריסת המודל במעבר לפריסה רחבה (נגזר ממטרה 1: הטמעת מודל הלמידה)</div>
+<div class="risk-severity severity-high">חומרה גבוהה</div>
+</div>
+<div class="risk-metrics">
+<div class="metric"><div class="metric-value editable">8</div><div class="metric-label editable">הסתברות (1-10)</div></div>
+<div class="metric"><div class="metric-value editable">7</div><div class="metric-label editable">נזק (1-10)</div></div>
+<div class="metric"><div class="metric-value editable">56</div><div class="metric-label editable">ציון חומרה</div></div>
+</div>
+<div class="risk-description editable"><strong>תיאור:</strong> המעבר מליווי צמוד (פיילוט ב-28 בתי ספר) לכלל בתי הספר (Scale-Up) יוביל לעומס בלתי נסבל על **התשתית הארגונית והטכנולוגית**. היעדר תוספת שעות/ליווי פדגוגי צמוד למורים בסקייל רחב והצורך לנהל **מערכת שעות אדפטיבית** ושיבוץ מורים גמיש (עמ' 60) על בסיס נתונים – עלול למוטט את המודל הארגוני החדש[cite: 171, 1320, 1342, 1343].</div>
+<div class="risk-impact">
+<div class="impact-title editable">השלכות פדגוגיות מרכזיות:</div>
+<ul class="impact-list">
+<li class="editable">חוסר יכולת של המורים לנהל למידה דינמית (תהליך 3) ולבצע התאמות בזמן אמת עקב עומס נתונים וניהול[cite: 651].</li>
+<li class="editable">החזרת המודל למסגרות למידה קבועות ונוקשות ודעיכת הפעלנות של הלומדים[cite: 241, 1382].</li>
+<li class="editable">כשל בניהול משאבי הוראה דינמי ושיבוץ גמיש של צוותים[cite: 1325].</li>
+</ul>
+</div>
+<div class="risk-opportunity">
+<div class="opportunity-title editable">הזדמנויות:</div>
+<ul class="opportunity-list">
+<li class="editable">שימוש ב-AI Agent לגשר על פער הליווי האנושי (עוזר מנטור).</li>
+<li class="editable">בניית מודל Scale-Up מדורג, המונחה נתונים, המאפשר צמיחה אורגנית (מתוכנן).</li>
+</ul>
+</div>
+</div>
+
+<div class="risk-card risk-high">
+<div class="risk-header">
+<div class="risk-title editable">רגולציה טכנולוגית: עיכוב באסדרת AI ופרטיות מידע מולטי-מודאלי (נגזר ממטרה 3: יצירת תשתית טכנולוגית)</div>
+<div class="risk-severity severity-high">חומרה גבוהה</div>
+</div>
+<div class="risk-metrics">
+<div class="metric"><div class="metric-value editable">7</div><div class="metric-label editable">הסתברות (1-10)</div></div>
+<div class="metric"><div class="metric-value editable">8</div><div class="metric-label editable">נזק (1-10)</div></div>
+<div class="metric"><div class="metric-value editable">56</div><div class="metric-label editable">ציון חומרה</div></div>
+</div>
+<div class="risk-description editable"><strong>תיאור:</strong> הפרויקט מתחיל כאשר נושאי הרגולציה של ארגז החול עדיין נבחנים בוועדות. המערכת תאסוף נתונים מולטי-מודאליים (טקסט, קול, דפוסי התנהגות) לצרכי מיפוי והערכה דינמית. עיכוב בוועדות, או היעדר תקינה ברורה ל"אנונימיזציה" ו"הזכות להישכח" במידע רגיש זה, עלול להשבית את הפיילוט[cite: 201, 344].</div>
+<div class="risk-impact">
+<div class="impact-title editable">השלכות פדגוגיות מרכזיות:</div>
+<ul class="impact-list">
+<li class="editable">עיכוב בהשקת הפרויקט עקב חסמים רגולטוריים (מועד פברואר 2025).</li>
+<li class="editable">חוסר יכולת לבצע "מיפוי וניתוח נתונים הוליסטי" (תהליך 1) הנדרש ליצירת פרופיל לומד שלם[cite: 296, 297].</li>
+<li class="editable">פגיעה באמון הציבור בשימוש ב-AI חינוכי, וצמצום שימוש מרצון בכלי רפלקציה דיגיטליים.</li>
+</ul>
+</div>
+<div class="risk-opportunity">
+<div class="opportunity-title editable">הזדמנויות:</div>
+<ul class="opportunity-list">
+<li class="editable">הפיכת הפרויקט למוביל האסדרה (Regulator) של פרטיות AI בחינוך.</li>
+<li class="editable">יצירת מנגנון בקשת רשות מודע לאיסוף נתונים (תלמיד והורה) ככלי להעצמת ה-Agency[cite: 303].</li>
+</ul>
+</div>
+</div>
+
+<div class="risk-card risk-high">
+<div class="risk-header">
+<div class="risk-title editable">אי-התאמה בין דרישות המנטורינג לכישורי המורים בפועל (נגזר ממטרה 2: פיתוח יכולות המורים)</div>
+<div class="risk-severity severity-high">חומרה גבוהה</div>
+</div>
+<div class="risk-metrics">
+<div class="metric"><div class="metric-value editable">7</div><div class="metric-label editable">הסתברות (1-10)</div></div>
+<div class="metric"><div class="metric-value editable">8</div><div class="metric-label editable">נזק (1-10)</div></div>
+<div class="metric"><div class="metric-value editable">56</div><div class="metric-label editable">ציון חומרה</div></div>
+</div>
+<div class="risk-description editable"><strong>תיאור:</strong> המודל דורש שינוי תפקיד מהותי למורה – ממקור ידע ל"מנטור/מאמן אישי" המשתמש בנתונים ובאוריינות דיגיטלית מתקדמת[cite: 956, 1017]. קיים סיכון גבוה שפיתוח מקצועי לא יספיק כדי להקנות את כישורי **הנחיית הקהילות, הגמישות הפדגוגית והיכולות האימוניות** הנדרשות, ובכך תהליך הליווי (תהליך 5) יהפוך לבירוקרטי וחלקי.</div>
+<div class="risk-impact">
+<div class="impact-title editable">השלכות פדגוגיות מרכזיות:</div>
+<ul class="impact-list">
+<li class="editable">שימוש חלקי או לא נכון במערכת הטכנולוגית (720) והפיכתה לכלי הערכה מסכם במקום כלי למידה[cite: 137].</li>
+<li class="editable">כישלון המורים בביצוע שלב המיפוי האיכותני והצבת יעדים אישיים (תהליך 2) וחזרה לתבניות הוראה קבועות[cite: 289].</li>
+<li class="editable">פגיעה באיכות הליווי הרגשי-חברתי של הלומדים כפי שדורש המודל ההוליסטי.</li>
+</ul>
+</div>
+<div class="risk-opportunity">
+<div class="opportunity-title editable">הזדמנויות:</div>
+<ul class="opportunity-list">
+<li class="editable">פיתוח תוכניות פיתוח מקצועי המבוססות על מודל "חותם" (עמ' 50) תוך שימוש במערכת ככלי להערכה עצמית של המורה[cite: 1034].</li>
+<li class="editable">מינוי "מאמני פיתוח מחנכים" (Educator Development Coach) לתמיכה טכנולוגית-פדגוגית.</li>
+</ul>
+</div>
+</div>
+
+<div class="risk-card risk-medium">
+<div class="risk-header">
+<div class="risk-title editable">המשכיות ובעלות: אובדן היסטוריית הלמידה של התלמיד (נגזר ממטרה 3: יצירת תשתית טכנולוגית)</div>
+<div class="risk-severity severity-medium">חומרה בינונית</div>
+</div>
+<div class="risk-metrics">
+<div class="metric"><div class="metric-value editable">6</div><div class="metric-label editable">הסתברות (1-10)</div></div>
+<div class="metric"><div class="metric-value editable">6</div><div class="metric-label editable">נזק (1-10)</div></div>
+<div class="metric"><div class="metric-value editable">36</div><div class="metric-label editable">ציון חומרה</div></div>
+</div>
+<div class="risk-description editable"><strong>תיאור:</strong> הפרויקט דורש יצירת "מסלול אישי מתמשך" ושמירת היסטוריית הלמידה של כל תלמיד גם בעת מעבר בין מסגרות[cite: 700]. קיים סיכון שהמערכת הנוכחית לא תבטיח המשכיות נתונים בשנים הבאות (End-of-life) או שתבנה ארכיטקטורת נתונים סגורה שתקשה על העברתם (Interoperability). זה עלול להוביל לאובדן "אבני הבניין" הדיגיטליות שאסף הלומד בילקוט הווירטואלי שלו[cite: 771].</div>
+<div class="risk-impact">
+<div class="impact-title editable">השלכות פדגוגיות מרכזיות:</div>
+<ul class="impact-list">
+<li class="editable">אובדן תיעוד תהליכי הערכה והרפלקציה החיוניים לצמיחה (תהליך 4)[cite: 782].</li>
+<li class="editable">פגיעה קשה ב"מודל הצמיחה האישית" המבוסס על רצף ארוך טווח[cite: 1418].</li>
+<li class="editable">הצורך להתחיל מיפוי מחדש של הלומד בכל שלב מעבר.</li>
+</ul>
+</div>
+<div class="risk-opportunity">
+<div class="opportunity-title editable">הזדמנויות:</div>
+<ul class="opportunity-list">
+<li class="editable">בניית ארכיטקטורת נתונים פתוחה (Open-API) שתחייב יכולת העברה בין מערכות.</li>
+<li class="editable">הגדרת רכיבי התקינה החדשה כחוצה-שנים ומחייבים שמירת היסטוריית למידה.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section id="strategies" class="section">
+<div class="section-header editable">📈 תוכנית התמודדות עם סיכונים</div>
+<div class="strategies-section">
+<div class="strategy-card">
+<div class="strategy-header editable">אסטרטגיה 1: מסלול רגולציה מקביל והקשחת תקינת API (לסיכוני תקינה ואינטגרציה)</div>
+<div class="strategy-content">
+<p class="editable"><strong>תיאור:</strong> חלוקת תהליך האסדרה לשני צירים: **רגולציה מזורזת** לאישור הפיילוט (אישור מותנה) וציר **תקינת API עמוקה**. תקינת ה-API תוגדר כחובה לכל ספק המבקש להתחבר למערכות 720 (כלי חיבוריות ואינטגרציה עמ' 13) ותכלול מודלים למחויבות ספקים.</p>
+<div class="strategy-detail">
+<div class="detail-item">
+<h5><span class="editable">פעולות עיקריות</span></h5>
+<p class="editable">הקמת צוות תקינה טכנולוגית (כולל פרטיות) שיגדיר סטנדרט API אחיד. הגשת מסמך דרישות פונקציונליות ייעודיות לרגולציה של מידע מולטי-מודאלי לועדת ארגז החול.</p>
+</div>
+<div class="detail-item">
+<h5><span class="editable">תוצאות מצופות</span></h5>
+<p class="editable">הבטחת עמידה בלוחות זמנים של הפיילוט. יצירת מודל שוק אדטק חדש המעודד גמישות בתוכן ותחרותיות.</p>
+</div>
+<div class="detail-item">
+<h5><span class="editable">לוח זמנים</span></h5>
+<span class="timeline-badge editable">רבעון 1-2 (2025)</span>
+</div>
+</div>
+</div>
+</div>
+
+<div class="strategy-card">
+<div class="strategy-header editable">אסטרטגיה 2: פיתוח "עוזר מנטור" מבוסס AI ככלי לגשר על פערי מורים (לסיכון כישורי מורים)</div>
+<div class="strategy-content">
+<p class="editable"><strong>תיאור:</strong> פיתוח רכיב AI Agent בתוך מערכות 720 (AI) שישמש כ"עוזר מנטור". סוכן זה ינתח נתונים מולטי-מודאליים (תהליך 1) ויציע למורה המלצות פדגוגיות להתערבות, ובכך יגשר על פער מיומנויות ניתוח הנתונים הנדרש מהמורה-המנטור[cite: 764, 770]. רכיב זה ישולב בפיתוח המקצועי של המורים (עמ' 45)[cite: 1040].</p>
+<div class="strategy-detail">
+<div class="detail-item">
+<h5><span class="editable">פעולות עיקריות</span></h5>
+<p class="editable">הגדרת דרישות פונקציונליות עבור מנוע המלצות AI שיתמקד בליווי (תהליך 5)[cite: 332]. בניית מודול פיתוח מקצועי המלמד את המורים כיצד לעבוד עם העוזר (אוריינות נתונים)[cite: 1029].</p>
+</div>
+<div class="detail-item">
+<h5><span class="editable">תוצאות מצופות</span></h5>
+<p class="editable">צמצום עומס העבודה הניהולי על המורים. שיפור איכות הליווי וההנחיה תוך שימוש בכלי טכנולוגי שמפתח את המורה דרך השימוש בו.</p>
+</div>
+<div class="detail-item">
+<h5><span class="editable">לוח זמנים</span></h5>
+<span class="timeline-badge editable">רבעון 2-3 (2025)</span>
+</div>
+</div>
+</div>
+</div>
+
+<div class="strategy-card">
+<div class="strategy-header editable">אסטרטגיה 3: מודל Scale-Up מדורג ובקרת המשכיות (לסיכוני Scale-Up והמשכיות)</div>
+<div class="strategy-content">
+<p class="editable"><strong>תיאור:</strong> אימוץ מודל הרחבה מדורג, המונחה נתונים, המבטיח שמירה על איכות פדגוגית-טכנולוגית בכל שלב. בנוסף, חתימה על הסכם המשכיות נתונים (Data Interoperability) עם המפעיל הטכנולוגי כדי למנוע אובדן "היסטוריית למידה" של התלמיד[cite: 699, 700].</p>
+<div class="strategy-detail">
+<div class="detail-item">
+<h5><span class="editable">פעולות עיקריות</span></h5>
+<p class="editable">הגדרת מדדי הצלחה ברורים ל-Scale-Up: שיפור תחושת המסוגלות (עמ' 11) ושימוש יעיל של מורים בנתונים (עמ' 12)[cite: 285, 286]. הטמעת פתרון ארכיטקטוני לגיבוי נתונים חוצה-שנים.</p>
+</div>
+<div class="detail-item">
+<h5><span class="editable">תוצאות מצופות</span></h5>
+<p class="editable">צמיחה אורגנית ובטוחה של המודל תוך שמירה על איכות פדגוגית גבוהה והימנעות מקריסת המערכת הארגונית והטכנולוגית[cite: 171].</p>
+</div>
+<div class="detail-item">
+<h5><span class="editable">לוח זמנים</span></h5>
+<span class="timeline-badge editable">רבעון 4 (2025) ואילך</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="innovation" class="section">
+<div class="section-header editable">🚀 אסדרת חדשנות</div>
+<div class="risks-container">
+<p class="editable" style="text-align: center; font-size: 1.1em; margin-bottom: 25px;">
+הפרויקט מתקיים בהקשר של חוזר מנכ"ל לאסדרת חדשנות, והוא דורש מענה לסיכונים הרגולטוריים של מערכות מבוססות AI האוספות נתונים מולטי-מודאליים. המעבר למערכות 720 מציב דרישות חדשות לתקינה, ובפרט לדרישות פונקציונליות בנוגע לאבטחת מידע, פרטיות ושקיפות של תהליכי הלמידה ללומד ולהורה[cite: 201].
+</p>
+<div class="summary-box">
+<h3 style="text-align: center; color: #2c3e50; font-size: 1.8em; margin-bottom: 20px;" class="editable">הגדרת רמת החדשנות</h3>
+<p class="editable">פרויקט 720 מהווה חדשנות רדיקלית (Radical Innovation) בתוך מערכת החינוך, שכן הוא משנה באופן יסודי לא רק את כלי ההוראה (טכנולוגיה) אלא גם את תפקידי המורים (מנטורינג) ואת המבנה הארגוני (מערכת שעות אדפטיבית, ניהול משאבי הוראה דינמי)[cite: 171, 60]. החדשנות מושתתת על הטמעת "כשירויות טרנספורמטיביות" (OECD) באמצעות תשתית טכנולוגית המפתחת פעלנות (Agency) אצל הלומד[cite: 142, 143].</p>
+<div class="committee-recommendations">
+<h4><span class="icon">👥</span><span class="editable">המלצת ועדת המשנה לאסדרת חדשנות:</span></h4>
+<p class="editable">מומלץ לאשר את הפרויקט במסגרת "ארגז החול הרגולטורי" עם הקלות בתחום תקינת התוכן והחיבור לספקים (עד להשלמת תוכנית התקינה המעמיקה בתוך 18 חודשים). האישור יותנה בבניית "שכבת פרטיות מובנית" (Privacy by Design) שתבטיח אנונימיזציה של נתונים רגישים כחלק אינטגרלי מדרישות המערכת הפונקציונליות[cite: 344].</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="innovation-level" class="section innovation-section">
+<div class="section-header editable">📊 רמת החדשנות בפרויקט</div>
+<p class="editable" style="font-size: 1.2em; max-width: 800px; margin: 20px auto 40px; color: rgba(255,255,255,0.9);">
+חישוב רמת החדשנות הכוללת של הפרויקט, הממוצעת מארבעת רכיבי הליבה (פדגוגיה, טכנולוגיה, ארגון וסיכון טכנולוגי).
+</p>
+<div class="innovation-score editable">8.8 / 10</div>
+<div class="innovation-components">
+<div class="component-card">
+<div class="component-score editable">9</div>
+<div class="component-title editable">השפעה פדגוגית</div>
+<p class="editable">מעבר מלא מלמידה מבוססת ידע ללמידה מבוססת כשירויות, המעביר את הבעלות על תהליך הלמידה לידי התלמיד (Agency)[cite: 241, 242].</p>
+</div>
+<div class="component-card">
+<div class="component-score editable">9</div>
+<div class="component-title editable">מורכבות טכנולוגית</div>
+<p class="editable">דרישה לבניית מערכת אחודה (720) המשלבת AI, אנליטיקה מולטי-מודאלית, ותקינת API לחיבור ספקים רבים – דרישה מורכבת ביותר[cite: 195].</p>
+</div>
+<div class="component-card">
+<div class="component-score editable">9</div>
+<div class="component-title editable">שינוי ארגוני</div>
+<p class="editable">שינוי תפקיד המורה, דרישה למערכת שעות אדפטיבית, וניהול דינמי של משאבי הוראה ומרחבים פיזיים – טרנספורמציה ארגונית עמוקה[cite: 171, 1320, 1342].</p>
+</div>
+<div class="component-card">
+<div class="component-score editable">8</div>
+<div class="component-title editable">סיכון טכנולוגי</div>
+<p class="editable">הסיכון העיקרי הוא הצלחת האינטגרציה והתאימות של המערכת החדשה לכלים הקיימים, לצד הסיכונים הרגולטוריים של תקינת AI ופרטיות המידע המולטי-מודאלי[cite: 1269, 1341].</p>
+</div>
+</div>
+</section>
+
+<section id="regulation-compliance" class="section">
+<div class="section-header editable">✅ התאמה לדרישות אסדרה</div>
+<div class="regulation-section">
+<p class="editable" style="font-size: 1.1em; text-align: center; margin-bottom: 30px;">
+הפרויקט עומד ברוב דרישות האסדרה הפדגוגית של משרד החינוך, אך דורש בניית תשתית רגולטורית חדשה עבור היבטי ה-AI, פרטיות המידע המולטי-מודאלי ותקינת השוק (אדטק)[cite: 201].
+</p>
+<div class="regulation-table">
+<table>
+<thead>
+<tr>
+<th class="editable">דרישת אסדרה</th>
+<th class="editable">תיאור</th>
+<th class="editable">סטטוס התאמה</th>
+<th class="editable">פעולות נדרשות</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="editable">תקינה חדשה ל-API וספקים</td>
+<td class="editable">בניית תקינה חדשה למערכות מסוג חדש לגמרי, שתחייב חיבור ספקי תוכן נוספים (כפי שנדרש בחזון)[cite: 171].</td>
+<td class="editable"><strong>נדרשת אסדרה:</strong> התהליך החל מול ועדת ארגז החול, אך אין עדיין תקינה מחייבת של ממשק ה-API.</td>
+<td class="editable">השלמת אישור ועדת ארגז החול (פברואר 2025). הגדרת סטנדרט API אחיד לחיבור ספקים.</td>
+</tr>
+<tr>
+<td class="editable">פרטיות ואבטחת מידע מולטי-מודאלי</td>
+<td class="editable">עמידה בתקני פרטיות מחמירים (כגון GDPR/FERPA) על איסוף נתונים מולטי-מודאליים רגישים של קטינים[cite: 201].</td>
+<td class="editable"><strong>נדרשת אסדרה:</strong> הדרישות הפונקציונליות כוללות בקשת רשות והרשאות גישה (עמ' 13) [cite: 303, 304] אך אין אסדרה ברורה למידע מולטי-מודאלי.</td>
+<td class="editable">פיתוח מנגנון "הזכות להישכח" מובנה. ביצוע אנונימיזציה של נתונים רגישים על ידי רכיב AI ייעודי[cite: 344].</td>
+</tr>
+<tr>
+<td class="editable">המשכיות המערכות ורציפות נתונים</td>
+<td class="editable">הבטחת שימוש במערכות ורציפות נתונים גם בשנים הבאות (End-of-life) ומעבר בין מסגרות חינוך[cite: 700].</td>
+<td class="editable"><strong>נדרשת הבטחה טכנולוגית:</strong> הדרישות קיימות במסמך האפיון, אך דרושה חתימה על הסכם המשכיות נתונים (Data Interoperability) עם המפעיל הטכנולוגי.</td>
+<td class="editable">דרישת ארכיטקטורת נתונים פתוחה והבטחת גיבוי נתונים חוצה-שנים.</td>
+</tr>
+<tr>
+<td class="editable">פיתוח מקצועי ואוריינות נתונים למורים</td>
+<td class="editable">הכשרה והסמכה של צוותי הוראה לשימוש יעיל בכלי AI, ניתוח נתונים (תהליך 1) ולמודל המנטורינג[cite: 1029, 1033].</td>
+<td class="editable"><strong>עמידה מלאה:</strong> המודל מחייב פיתוח מקצועי מותאם אישית למורים (עמ' 44) הכולל הכשרה באוריינות נתונים, פדגוגיה אימונית וגמישות[cite: 1040].</td>
+<td class="editable">יש לוודא שהפיתוח המקצועי יתועד במערכת (720) ויהווה תנאי סף לשיבוץ המורה כמנטור.</td>
+</tr>
+<tr>
+<td class="editable">הפחתה רגולטורית אפשרית</td>
+<td class="editable">צמצום מגבלות הקיימות הנגזרות מבירוקרטיה רגולטורית בתנאים מתאימים.</td>
+<td class="editable"><strong>הקלות אפשריות:</strong> ניתן להקל בדרישות הפורמליות להצגת ציונים מסכמים במהלך הפיילוט, לטובת התמקדות בהערכה מעצבת מבוססת מחוונים אישיים[cite: 783].</td>
+<td class="editable">מומלץ לאשר תקופת פיילוט ללא חובת דיווח ציונים סופיים למערכות הפנימיות, תוך אישור מודל הערכה חלופי (תיק עבודות דיגיטלי).</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="executive-summary-section" class="section">
+<div class="section-header editable">📝 סיכום מנהלים והמלצות</div>
+<div class="risks-container">
+<div class="summary-box" style="margin-bottom: 40px;">
+<h3 style="text-align: center; color: #2c3e50; font-size: 1.8em; margin-bottom: 20px;" class="editable">סיכום מנהלים: פרויקט 720 במבט על (מיקוד טכנולוגי-תפעולי)</h3>
+<p class="editable">פרויקט 720 מציג מודל הוליסטי לטרנספורמציה פדגוגית המונחית נתונים (AI)[cite: 169]. סיכוני הליבה של הפרויקט אינם פדגוגיים גרידא אלא **טכנולוגיים-תפעוליים-ארגוניים**: העיכוב בוועדות הרגולציה עלול להשבית את הפיילוט; **כשל בבניית תקינת API אחידה** יחסום את חיבור ספקי התוכן ויפגע בגמישות; ו**הכשל ב-Scale-Up הארגוני** ימוטט את מודל ניהול המשאבים הדינמי ואת יכולת המורים לנהל את הלמידה הדינמית[cite: 171]. הצלחת הפרויקט תלויה ביכולת להבטיח תאימות טכנולוגית לשוק האדטק, להקדים את הליכי התקינה ולספק כלי AI שיגשרו על עומס העבודה הניהולי וההכשרתי של המורים[cite: 764].</p>
+</div>
+
+<div class="summary-box">
+<h3 style="text-align: center; color: #2c3e50; font-size: 1.8em; margin-bottom: 20px;" class="editable">המלצות מרכזיות לוועדה:</h3>
+<ul style="list-style: none; padding-right: 0;">
+<li style="margin-bottom: 15px; border-bottom: 1px dashed #ccc; padding-bottom: 10px;">
+<strong style="color: #3498db;">למטרה 3 (יצירת תשתית טכנולוגית):</strong> מומלץ לאשר את הפרויקט במסגרת ארגז החול הרגולטורי, בתנאי שהמפעיל יגיש **תוכנית תקינת API** מפורטת לחיבור ספקים חיצוניים (בתוך 6 חודשים), תוך הגדרה ברורה של מודל פרטיות המידע המולטי-מודאלי[cite: 1269].
+</li>
+<li style="margin-bottom: 15px; border-bottom: 1px dashed #ccc; padding-bottom: 10px;">
+<strong style="color: #3498db;">למטרה 2 (פיתוח יכולות המורים):</strong> יש לדרוש מהמפעיל פיתוח והטמעה של רכיב **"עוזר מנטור מבוסס AI"** בתוך מערכות 720, שמטרתו לספק למורים המלצות פדגוגיות קונקרטיות בזמן אמת, ככלי מחייב בתוכנית הפיתוח המקצועי המותאמת אישית[cite: 770].
+</li>
+<li style="margin-bottom: 15px; padding-bottom: 10px;">
+<strong style="color: #3498db;">למטרה 1 (הטמעת מודל הלמידה):</strong> מומלץ לאשר את הפרויקט בתנאי שתוכנית ההרחבה לסקייל רחב תהיה **מודולרית ומונחית נתונים**, ותכלול הבטחה טכנולוגית להמשכיות הנתונים ובעלות התלמיד על היסטוריית הלמידה שלו (Interoperability)[cite: 700].
+</li>
+</ul>
+</div>
+</div>
+</section>
+
+<footer class="footer">
+<p class="editable">© 2025 משרד החינוך. כל הזכויות שמורות לפרויקט 720.</p>
+<div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #34495e; font-size: 0.8em; opacity: 0.8;">
+<p class="editable"><strong>פיתוח ועיצוב מוצר:</strong> ד"ר אסף אוזן</p>
+</div>
+</footer>
+</div>
+
+<button class="back-to-top" id="backToTop">⬆️</button>
+
+<script>
+// הגדרת משתנים גלובליים
+const editToggleButton = document.getElementById('editToggle');
+const pdfExportButton = document.getElementById('pdfExport');
+const htmlExportButton = document.getElementById('htmlExport');
+const backToTopButton = document.getElementById('backToTop');
+const successMessage = document.getElementById('successMessage');
+const editableElements = document.querySelectorAll('.editable');
+let isEditing = false;
+
+// פונקציית החלפת מצב עריכה
+function toggleEdit() {
+    isEditing = !isEditing;
+    editableElements.forEach(el => {
+        el.contentEditable = isEditing;
+    });
+    
+    if (isEditing) {
+        editToggleButton.textContent = '💾 סיים עריכה';
+        editToggleButton.classList.add('active');
+        showMessage('✅ מצב עריכה הופעל!');
+    } else {
+        editToggleButton.textContent = '🎨 התחל עריכה';
+        editToggleButton.classList.remove('active');
+        showMessage('✅ השינויים נשמרו!');
+    }
+}
+
+// פונקציית הצגת הודעות
+function showMessage(msg) {
+    successMessage.textContent = msg;
+    successMessage.classList.add('show');
+    setTimeout(() => {
+        successMessage.classList.remove('show');
+    }, 3000);
+}
+
+// פונקציית ייצוא ל-PDF
+async function exportToPDF() {
+    const button = pdfExportButton;
+    
+    if (button.classList.contains('exporting')) return;
+    
+    button.classList.add('exporting');
+    button.textContent = '⏳ מייצא...';
+    
+    try {
+        const wasEditing = isEditing;
+        if (wasEditing) {
+            editableElements.forEach(el => {
+                el.contentEditable = false;
+            });
+        }
+        
+        // הסתרת אלמנטים
+        const elementsToHide = ['.edit-toggle', '.pdf-export', '.html-export', '.success-message', '.back-to-top'];
+        elementsToHide.forEach(selector => {
+            const el = document.querySelector(selector);
+            if (el) el.style.display = 'none';
+        });
+        
+        // פתיחת חלון ההדפסה
+        setTimeout(() => {
+            window.print();
+            
+            // החזרת האלמנטים
+            setTimeout(() => {
+                elementsToHide.forEach(selector => {
+                    const el = document.querySelector(selector);
+                    if (el) el.style.display = '';
+                });
+                
+                if (wasEditing) {
+                    editableElements.forEach(el => {
+                        el.contentEditable = true;
+                    });
+                }
+                
+                button.classList.remove('exporting');
+                button.textContent = '📄 ייצוא ל-PDF';
+                
+                showMessage('✅ ההדפסה הושלמה! בחר "שמור כ-PDF" בדפדפן');
+            }, 1000);
+        }, 500);
+        
+    } catch (error) {
+        console.error('Export failed:', error);
+        button.classList.remove('exporting');
+        button.textContent = '📄 ייצוא ל-PDF';
+        showMessage('❌ שגיאה בייצוא. נסה שוב.');
+    }
+}
+
+// פונקציית שמירה כ-HTML
+function saveAsHTML() {
+    const allEditables = document.querySelectorAll('.editable');
+    let savedData = {};
+    
+    allEditables.forEach((el, index) => {
+        savedData['elem_' + index] = el.innerHTML;
+    });
+    
+    const message = `כדי לשמור את הדוח עם כל השינויים:
+
+1. לחץ Ctrl+A (בחר הכל)
+2. לחץ Ctrl+C (העתק)
+3. פתח Notepad או עורך טקסט
+4. לחץ Ctrl+V (הדבק)
+5. שמור כקובץ .html
+
+לחלופין:
+1. לחץ כפתור ימני על הדף
+2. בחר 'Save as' או 'שמור בשם'
+3. בחר 'Webpage, Complete'
+
+השינויים שביצעת נשמרו בדף!`;
+    
+    alert(message);
+    
+    try {
+        const currentHTML = document.documentElement.outerHTML;
+        const dataStr = 'data:text/html;charset=utf-8,' + encodeURIComponent(currentHTML);
+        
+        const downloadLink = document.createElement('a');
+        downloadLink.setAttribute('href', dataStr);
+        downloadLink.setAttribute('download', 'risk_report_' + new Date().getTime() + '.html');
+        downloadLink.style.display = 'none';
+        
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+        
+        showMessage('✅ אם ההורדה לא החלה, השתמש בהוראות שבחלון');
+        
+    } catch (e) {
+        console.log('Download method failed, use manual save');
+    }
+}
+
+// הוספת Event Listeners
+editToggleButton.addEventListener('click', toggleEdit);
+pdfExportButton.addEventListener('click', exportToPDF);
+htmlExportButton.addEventListener('click', saveAsHTML);
+
+// טיפול בכפתור חזרה למעלה
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 200) {
+        backToTopButton.classList.add('visible');
+    } else {
+        backToTopButton.classList.remove('visible');
+    }
+});
+
+backToTopButton.addEventListener('click', () => {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+});
+
+// טיפול בתפריט הניווט
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+
+window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.clientHeight;
+        if (pageYOffset >= sectionTop - 100) {
+            current = section.getAttribute('id');
+        }
+    });
+
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.href.includes(current)) {
+            link.classList.add('active');
+        }
+    });
+});
+
+// הפעלת האירוע הראשוני
+window.dispatchEvent(new Event('scroll'));
+</script>
+</body>
+</html>
